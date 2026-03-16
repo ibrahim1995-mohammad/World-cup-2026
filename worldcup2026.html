@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاكاة كأس العالم 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#FFD700; --gold2:#FFA500; --dark:#0a0a0f; --dark2:#111118;
+  --dark3:#1a1a25; --accent:#00e5ff; --green:#00ff88; --red:#ff4455;
+  --text:#e8e8f0; --muted:#7777aa;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse at 15% 15%,rgba(0,229,255,.06) 0%,transparent 50%),
+  radial-gradient(ellipse at 85% 85%,rgba(255,215,0,.06) 0%,transparent 50%);
+  pointer-events:none;z-index:0}
+.header{position:relative;z-index:10;text-align:center;padding:28px 20px 18px;border-bottom:1px solid rgba(255,215,0,.2)}
+.trophy-anim{font-size:48px;display:inline-block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.header h1{font-weight:900;font-size:clamp(1.6rem,4vw,2.8rem);background:linear-gradient(135deg,#FFD700,#FFA500,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:6px 0 4px}
+.header-sub{color:var(--accent);font-size:.82rem;font-weight:600;letter-spacing:1.5px}
+.tabs{display:flex;justify-content:center;gap:8px;padding:16px 12px;position:relative;z-index:10;flex-wrap:wrap}
+.tab{padding:9px 18px;border:1px solid rgba(255,215,0,.3);background:rgba(255,215,0,.04);color:var(--muted);border-radius:50px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;transition:all .25s}
+.tab:hover{border-color:var(--gold);color:var(--gold)}
+.tab.active{background:linear-gradient(135deg,rgba(255,215,0,.18),rgba(255,165,0,.12));border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,215,0,.2)}
+.content{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 14px 50px}
+.section{display:none}.section.active{display:block}
+/* Groups */
+.groups-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px;padding-top:12px}
+.group-card{background:var(--dark3);border:1px solid rgba(255,215,0,.14);border-radius:13px;overflow:hidden;transition:all .3s;animation:fadeUp .4s ease both}
+.group-card:hover{border-color:rgba(255,215,0,.35);transform:translateY(-2px);box-shadow:0 8px 26px rgba(255,215,0,.1)}
+.group-header{background:linear-gradient(135deg,rgba(255,215,0,.13),rgba(255,165,0,.07));padding:10px 13px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,215,0,.16)}
+.group-name{font-weight:900;font-size:.95rem;color:var(--gold)}
+.group-key{font-size:.6rem;color:var(--muted);font-weight:700;letter-spacing:1px;background:rgba(255,215,0,.1);padding:2px 7px;border-radius:4px}
+.team-row{display:flex;align-items:center;padding:9px 13px;border-bottom:1px solid rgba(255,255,255,.04);gap:8px;transition:background .2s}
+.team-row:last-child{border-bottom:none}
+.team-row:hover{background:rgba(255,255,255,.04)}
+.t-flag{font-size:1.25rem;min-width:24px}
+.t-name{flex:1;font-size:.82rem;font-weight:600}
+.t-rank{font-size:.66rem;color:var(--muted);min-width:26px;text-align:left;direction:ltr}
+.t-bar{width:44px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.t-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--green))}
+.host-badge{font-size:.56rem;background:rgba(255,215,0,.15);color:var(--gold);padding:1px 5px;border-radius:3px;font-weight:700;margin-right:3px}
+/* Simulator */
+.group-select-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px;padding-top:12px}
+.g-btn{padding:5px 11px;border:1px solid rgba(255,215,0,.2);background:transparent;color:var(--muted);border-radius:7px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:.76rem;font-weight:700;transition:all .2s}
+.g-btn.active,.g-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,.1)}
+.sim-wrap{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:680px){.sim-wrap{grid-template-columns:1fr}}
+.sim-panel{background:var(--dark3);border:1px solid rgba(255,215,0,.12);border-radius:13px;padding:16px}
+.sim-panel h3{color:var(--gold);font-size:.92rem;margin-bottom:13px;font-weight:700}
+.match-card{background:rgba(0,0,0,.27);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:11px;margin-bottom:8px;transition:all .22s}
+.match-card:hover{border-color:rgba(0,229,255,.26)}
+.match-teams{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.m-team{display:flex;align-items:center;gap:5px;flex:1}
+.m-team.away{flex-direction:row-reverse}
+.m-name{font-size:.75rem;font-weight:700}
+.m-flag{font-size:1.05rem}
+.match-score{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.05);padding:3px 9px;border-radius:7px;min-width:72px;justify-content:center}
+.s-input{width:25px;height:25px;background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);border-radius:5px;color:var(--gold);font-size:.9rem;font-weight:700;text-align:center;outline:none;font-family:'Cairo',sans-serif}
+.s-input::-webkit-inner-spin-button,.s-input::-webkit-outer-spin-button{-webkit-appearance:none}
+.s-sep{color:var(--muted);font-weight:700}
+.standing-table{width:100%;border-collapse:collapse;margin-top:10px}
+.standing-table th{font-size:.66rem;color:var(--muted);padding:7px 7px;text-align:center;border-bottom:1px solid rgba(255,255,255,.07);font-weight:700;letter-spacing:.7px}
+.standing-table td{padding:6px 7px;text-align:center;font-size:.77rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.standing-table tr.q1 td{background:rgba(0,229,255,.07)}
+.standing-table tr.q2 td{background:rgba(0,255,136,.05)}
+.pos-badge{width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700}
+.p1{background:rgba(0,229,255,.2);color:var(--accent)}
+.p2{background:rgba(0,255,136,.2);color:var(--green)}
+.p3{background:rgba(255,255,0,.15);color:#ffff44}
+.p4{background:rgba(255,68,68,.15);color:var(--red)}
+/* Knockout */
+.ko-controls{display:flex;justify-content:center;gap:10px;padding:14px 0;flex-wrap:wrap}
+.ko-round-section{margin-bottom:22px}
+.round-title{color:var(--gold);font-size:.92rem;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:7px;padding-bottom:6px;border-bottom:1px solid rgba(255,215,0,.11)}
+.ko-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:9px}
+.ko-card{background:var(--dark3);border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;transition:all .22s}
+.ko-card:hover{border-color:rgba(255,215,0,.26)}
+.ko-round-lbl{font-size:.58rem;font-weight:700;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;padding:5px 10px;background:rgba(255,215,0,.04);border-bottom:1px solid rgba(255,255,255,.05)}
+.ko-team{padding:8px 11px;display:flex;align-items:center;gap:7px;font-size:.79rem;font-weight:600;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .17s}
+.ko-team:last-child{border-bottom:none}
+.ko-team:hover{background:rgba(255,215,0,.07)}
+.ko-team.winner{color:var(--gold);background:rgba(255,215,0,.1)}
+.ko-team.tbd{color:var(--muted);font-style:italic;cursor:default;font-size:.74rem}
+/* Champion */
+.champion-wrap{text-align:center;padding:30px 20px;animation:fadeUp .6s ease}
+.champ-trophy{font-size:50px;display:inline-block;animation:float 2.5s ease-in-out infinite}
+.champ-name{font-size:1.9rem;font-weight:900;color:var(--gold);margin:8px 0 4px}
+.champ-flag{font-size:3.2rem}
+/* Predictions */
+.pred-note{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.2);border-radius:10px;padding:12px 16px;font-size:.8rem;color:var(--accent);margin-bottom:14px;text-align:center}
+.pred-run-row{display:flex;justify-content:center;gap:10px;margin:10px 0 18px;flex-wrap:wrap}
+.pred-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:11px}
+.pred-card{background:var(--dark3);border:1px solid rgba(255,215,0,.12);border-radius:13px;padding:13px;text-align:center;transition:all .3s;animation:fadeUp .4s ease both}
+.pred-card:hover{border-color:rgba(255,215,0,.3);transform:translateY(-2px)}
+.pred-medal{font-size:1.7rem;margin-bottom:3px}
+.pred-team-name{font-size:.86rem;font-weight:700;color:var(--gold);margin:3px 0}
+.pred-wins{font-size:.68rem;color:var(--muted);margin-bottom:6px}
+.pred-bar{height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.pred-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .8s ease}
+.pred-chance{display:flex;justify-content:space-between;font-size:.65rem;color:var(--muted);margin-top:3px}
+/* Stats */
+.stats-hero{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;padding-top:12px}
+.stat-box{background:var(--dark3);border:1px solid rgba(255,215,0,.11);border-radius:10px;padding:14px;text-align:center}
+.stat-num{font-size:1.8rem;font-weight:900;color:var(--gold);line-height:1}
+.stat-desc{font-size:.68rem;color:var(--muted);margin-top:3px;font-weight:600}
+.conf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:11px}
+.champ-row{display:flex;align-items:center;gap:11px;padding:9px 13px;background:var(--dark3);border-radius:9px;border:1px solid rgba(255,215,0,.09);margin-bottom:6px}
+/* Common */
+.btn{padding:9px 20px;border-radius:50px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:.83rem;transition:all .27s}
+.btn-gold{background:linear-gradient(135deg,#FFD700,#FFA500);color:#000}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(255,215,0,.4)}
+.btn-accent{background:linear-gradient(135deg,#00e5ff,#00b0cc);color:#000}
+.btn-accent:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,229,255,.3)}
+.btn-outline{background:transparent;border:1px solid rgba(255,215,0,.36);color:var(--gold)}
+.btn-outline:hover{background:rgba(255,215,0,.1)}
+.btn-sm{padding:5px 12px;font-size:.73rem}
+.divider{height:1px;background:rgba(255,215,0,.1);margin:17px 0}
+.section-title{color:var(--gold);font-size:.97rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.legend{font-size:.66rem;color:var(--muted);margin-top:7px}
+.legend span{margin-left:9px}
+.loading-txt{text-align:center;color:var(--accent);padding:20px;font-weight:700;font-size:.9rem}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,#1a1a25,#111118);border:1px solid rgba(255,215,0,.4);border-radius:50px;padding:10px 22px;font-size:.83rem;font-weight:600;color:var(--gold);z-index:1000;transition:transform .38s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="trophy-anim">🏆</div>
+  <h1>محاكاة كأس العالم 2026</h1>
+  <div class="header-sub">🇺🇸 الولايات المتحدة &nbsp;·&nbsp; 🇨🇦 كندا &nbsp;·&nbsp; 🇲🇽 المكسيك &nbsp;·&nbsp; 11 يونيو – 19 يوليو 2026</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showSection('groups',this)">🌍 المجموعات</button>
+  <button class="tab" onclick="showSection('simulator',this)">⚽ محاكاة المباريات</button>
+  <button class="tab" onclick="showSection('knockout',this)">🏟️ الأدوار الإقصائية</button>
+  <button class="tab" onclick="showSection('predictions',this)">🔮 التوقعات</button>
+  <button class="tab" onclick="showSection('stats',this)">📊 إحصائيات</button>
+</div>
+
+<div class="content">
+
+  <div class="section active" id="section-groups">
+    <div class="groups-grid" id="groups-grid"></div>
+  </div>
+
+  <div class="section" id="section-simulator">
+    <div class="group-select-row" id="g-btns"></div>
+    <div class="sim-wrap">
+      <div class="sim-panel">
+        <h3>⚽ نتائج المباريات</h3>
+        <div id="sim-matches"></div>
+        <div class="btn-row">
+          <button class="btn btn-gold btn-sm" onclick="calcStandings()">▶ حساب الترتيب</button>
+          <button class="btn btn-outline btn-sm" onclick="randomizeGroup()">🎲 عشوائي</button>
+          <button class="btn btn-outline btn-sm" onclick="clearGroup()">✕ مسح</button>
+        </div>
+      </div>
+      <div class="sim-panel">
+        <h3>📋 جدول الترتيب</h3>
+        <div id="sim-standings">
+          <div style="color:var(--muted);font-size:.82rem;text-align:center;padding:26px">أدخل النتائج واضغط "حساب الترتيب"</div>
+        </div>
+        <div class="legend">
+          <span style="color:var(--accent)">■</span> أول المجموعة
+          <span style="color:var(--green)">■</span> ثاني المجموعة
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="section-knockout">
+    <div class="ko-controls">
+      <button class="btn btn-gold" onclick="fullAutoSimulate()">🎲 محاكاة كاملة تلقائية</button>
+      <button class="btn btn-accent" onclick="resetKnockout()">↺ إعادة تعيين</button>
+    </div>
+    <div id="ko-rounds-container"></div>
+    <div id="champion-display" style="display:none" class="champion-wrap"></div>
+  </div>
+
+  <div class="section" id="section-predictions">
+    <div class="pred-note">🔮 تُحسب التوقعات بتشغيل <strong>محاكاة مونت كارلو</strong> — كل بطولة كاملة من الصفر بناءً على قوة كل منتخب</div>
+    <div class="pred-run-row">
+      <button class="btn btn-gold" onclick="runPredictions(1000)">▶ 1000 محاكاة</button>
+      <button class="btn btn-accent" onclick="runPredictions(5000)">▶▶ 5000 محاكاة (أدق)</button>
+    </div>
+    <div id="pred-loading" style="display:none" class="loading-txt">⏳ جارٍ الحساب...</div>
+    <div id="pred-results"></div>
+  </div>
+
+  <div class="section" id="section-stats">
+    <div class="stats-hero">
+      <div class="stat-box"><div class="stat-num">48</div><div class="stat-desc">منتخب مشارك</div></div>
+      <div class="stat-box"><div class="stat-num">104</div><div class="stat-desc">مباراة إجمالية</div></div>
+      <div class="stat-box"><div class="stat-num">12</div><div class="stat-desc">مجموعة</div></div>
+      <div class="stat-box"><div class="stat-num">16</div><div class="stat-desc">ملعب</div></div>
+      <div class="stat-box"><div class="stat-num">39</div><div class="stat-desc">يوم منافسة</div></div>
+      <div class="stat-box"><div class="stat-num">3</div><div class="stat-desc">دول مضيفة</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-title">🌍 المقاعد حسب القارة</div>
+    <div class="conf-grid" id="conf-grid"></div>
+    <div class="divider"></div>
+    <div class="section-title">🏆 أبطال كأس العالم التاريخيون</div>
+    <div id="champs-history"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════ DATA ══════════════
+   ✅ كل منتخب فريد في مجموعته — لا تكرار
+   ✅ إنجلترا في المجموعة ل فقط
+   ✅ إيران ليست في أي مجموعة (بدّلناها بسلوفاكيا في ل)
+   ✅ لا يوجد منتخبان متطابقان
+*/
+const GROUPS = {
+  A:{ label:'المجموعة أ', teams:[
+    {name:'المكسيك',          flag:'🇲🇽',rank:15,str:72,host:true},
+    {name:'كوريا الجنوبية',   flag:'🇰🇷',rank:22,str:65},
+    {name:'جنوب أفريقيا',    flag:'🇿🇦',rank:58,str:46},
+    {name:'فائز ملحق UEFA-D', flag:'🏳️', rank:35,str:55},
+  ]},
+  B:{ label:'المجموعة ب', teams:[
+    {name:'كندا',             flag:'🇨🇦',rank:43,str:60,host:true},
+    {name:'سويسرا',           flag:'🇨🇭',rank:19,str:68},
+    {name:'قطر',              flag:'🇶🇦',rank:37,str:54},
+    {name:'فائز ملحق UEFA-A', flag:'🏳️', rank:28,str:57},
+  ]},
+  C:{ label:'المجموعة ج', teams:[
+    {name:'إسبانيا',          flag:'🇪🇸',rank:1, str:93},
+    {name:'أوروغواي',         flag:'🇺🇾',rank:16,str:75},
+    {name:'السعودية',         flag:'🇸🇦',rank:56,str:50},
+    {name:'الرأس الأخضر',    flag:'🇨🇻',rank:68,str:42},
+  ]},
+  D:{ label:'المجموعة د', teams:[
+    {name:'الولايات المتحدة', flag:'🇺🇸',rank:14,str:73,host:true},
+    {name:'أستراليا',         flag:'🇦🇺',rank:26,str:64},
+    {name:'باراغواي',         flag:'🇵🇾',rank:55,str:52},
+    {name:'فائز ملحق UEFA-C', flag:'🏳️', rank:32,str:57},
+  ]},
+  E:{ label:'المجموعة ه', teams:[
+    {name:'ألمانيا',          flag:'🇩🇪',rank:9, str:83},
+    {name:'الإكوادور',        flag:'🇪🇨',rank:38,str:56},
+    {name:'ساحل العاج',      flag:'🇨🇮',rank:46,str:54},
+    {name:'كوراساو',          flag:'🇨🇼',rank:82,str:36},
+  ]},
+  F:{ label:'المجموعة و', teams:[
+    {name:'البرازيل',         flag:'🇧🇷',rank:5, str:88},
+    {name:'المغرب',           flag:'🇲🇦',rank:13,str:76},
+    {name:'اسكتلندا',         flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',rank:39,str:55},
+    {name:'هايتي',            flag:'🇭🇹',rank:75,str:38},
+  ]},
+  G:{ label:'المجموعة ز', teams:[
+    {name:'بلجيكا',           flag:'🇧🇪',rank:8, str:84},
+    {name:'مصر',              flag:'🇪🇬',rank:34,str:61},
+    {name:'نيوزيلندا',        flag:'🇳🇿',rank:86,str:35},
+    {name:'فائز ملحق بين قارات 1',flag:'🏳️',rank:70,str:40},
+  ]},
+  H:{ label:'المجموعة ح', teams:[
+    {name:'هولندا',           flag:'🇳🇱',rank:7, str:85},
+    {name:'تركيا',            flag:'🇹🇷',rank:25,str:66},
+    {name:'بنما',             flag:'🇵🇦',rank:49,str:52},
+    {name:'فائز ملحق UEFA-B', flag:'🏳️', rank:30,str:56},
+  ]},
+  I:{ label:'المجموعة ط', teams:[
+    {name:'فرنسا',            flag:'🇫🇷',rank:3, str:91},
+    {name:'النرويج',          flag:'🇳🇴',rank:17,str:72},
+    {name:'السنغال',          flag:'🇸🇳',rank:20,str:68},
+    {name:'اليابان',          flag:'🇯🇵',rank:18,str:70},
+  ]},
+  J:{ label:'المجموعة ي', teams:[
+    {name:'الأرجنتين',        flag:'🇦🇷',rank:2, str:92},
+    {name:'النمسا',           flag:'🇦🇹',rank:24,str:65},
+    {name:'الجزائر',          flag:'🇩🇿',rank:30,str:62},
+    {name:'الأردن',           flag:'🇯🇴',rank:71,str:42},
+  ]},
+  K:{ label:'المجموعة ك', teams:[
+    {name:'البرتغال',         flag:'🇵🇹',rank:6, str:87},
+    {name:'كولومبيا',         flag:'🇨🇴',rank:13,str:76},
+    {name:'أوزبكستان',        flag:'🇺🇿',rank:50,str:50},
+    {name:'فائز ملحق بين قارات 2',flag:'🏳️',rank:65,str:40},
+  ]},
+  L:{ label:'المجموعة ل', teams:[
+    {name:'إنجلترا',          flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',rank:4, str:90},
+    {name:'كرواتيا',          flag:'🇭🇷',rank:11,str:78},
+    {name:'سلوفاكيا',         flag:'🇸🇰',rank:40,str:55},
+    {name:'فائز ملحق بين قارات 3',flag:'🏳️',rank:62,str:40},
+  ]},
+};
+
+// دور الـ32: 1مجموعة × vs 2مجموعة ص (16 مباراة)
+const R32_PAIRS = [
+  ['A','B'],['C','D'],['E','F'],['G','H'],
+  ['I','J'],['K','L'],['A','C'],['B','D'],
+  ['E','G'],['F','H'],['I','K'],['J','L'],
+  ['A','D'],['B','C'],['F','G'],['E','H'],
+];
+
+const CHAMPIONS_HISTORY = [
+  {name:'البرازيل',flag:'🇧🇷',titles:5},
+  {name:'ألمانيا', flag:'🇩🇪',titles:4},
+  {name:'إيطاليا', flag:'🇮🇹',titles:4},
+  {name:'الأرجنتين',flag:'🇦🇷',titles:3},
+  {name:'أوروغواي',flag:'🇺🇾',titles:2},
+  {name:'فرنسا',   flag:'🇫🇷',titles:2},
+  {name:'إسبانيا', flag:'🇪🇸',titles:1},
+  {name:'إنجلترا', flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',titles:1},
+];
+
+/* ══════════════ STATE ══════════════ */
+let simGroup = 'A';
+let simScores = {};
+let koState = {r32:[],r16:[],qf:[],sf:[],final:[]};
+let groupStandings = {};
+
+/* ══════════════ INIT ══════════════ */
+window.addEventListener('DOMContentLoaded',()=>{
+  Object.keys(GROUPS).forEach(g=>{
+    simScores[g]={};
+    getGroupMatches(g).forEach(m=>{ simScores[g][m.id]={h:'',a:''}; });
+  });
+  renderGroups();
+  renderSimulatorUI();
+  buildInitialKO();
+  renderKnockoutUI();
+  renderStats();
+});
+
+/* ══════════════ GROUPS ══════════════ */
+function renderGroups(){
+  document.getElementById('groups-grid').innerHTML=
+    Object.entries(GROUPS).map(([key,g],i)=>`
+      <div class="group-card" style="animation-delay:${i*.04}s">
+        <div class="group-header">
+          <span class="group-name">${g.label}</span>
+          <span class="group-key">GROUP ${key}</span>
+        </div>
+        ${g.teams.map(t=>`
+          <div class="team-row">
+            <span class="t-flag">${t.flag}</span>
+            <span class="t-name">${t.name}${t.host?'<span class="host-badge">مضيف</span>':''}</span>
+            <span class="t-rank">#${t.rank}</span>
+            <div class="t-bar"><div class="t-bar-fill" style="width:${t.str}%"></div></div>
+          </div>`).join('')}
+      </div>`).join('');
+}
+
+/* ══════════════ SIMULATOR ══════════════ */
+function getGroupMatches(g){
+  const ts=GROUPS[g].teams, ms=[];
+  for(let i=0;i<ts.length;i++)
+    for(let j=i+1;j<ts.length;j++)
+      ms.push({id:`${g}_${i}_${j}`,home:ts[i],away:ts[j],hi:i,ai:j});
+  return ms;
+}
+
+function renderSimulatorUI(){
+  document.getElementById('g-btns').innerHTML=
+    Object.keys(GROUPS).map(k=>`
+      <button class="g-btn${k===simGroup?' active':''}" onclick="selectSimGroup('${k}')">${k}</button>`).join('');
+  renderSimMatches();
+}
+
+function selectSimGroup(g){
+  simGroup=g;
+  document.querySelectorAll('.g-btn').forEach((b,i)=>b.classList.toggle('active',Object.keys(GROUPS)[i]===g));
+  renderSimMatches();
+  document.getElementById('sim-standings').innerHTML=
+    `<div style="color:var(--muted);font-size:.82rem;text-align:center;padding:26px">أدخل النتائج واضغط "حساب الترتيب"</div>`;
+}
+
+function renderSimMatches(){
+  document.getElementById('sim-matches').innerHTML=
+    getGroupMatches(simGroup).map(m=>{
+      const sc=simScores[simGroup][m.id]||{h:'',a:''};
+      return `
+      <div class="match-card">
+        <div class="match-teams">
+          <div class="m-team">
+            <span class="m-flag">${m.home.flag}</span>
+            <span class="m-name">${m.home.name}</span>
+          </div>
+          <div class="match-score">
+            <input class="s-input" type="number" min="0" max="20" value="${sc.h}" placeholder="-"
+              id="sh_${m.id}" oninput="simScores['${simGroup}']['${m.id}'].h=+this.value||0">
+            <span class="s-sep">–</span>
+            <input class="s-input" type="number" min="0" max="20" value="${sc.a}" placeholder="-"
+              id="sa_${m.id}" oninput="simScores['${simGroup}']['${m.id}'].a=+this.value||0">
+          </div>
+          <div class="m-team away">
+            <span class="m-flag">${m.away.flag}</span>
+            <span class="m-name">${m.away.name}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function calcStandings(){
+  const teams=GROUPS[simGroup].teams.map((t,i)=>({...t,idx:i,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+  getGroupMatches(simGroup).forEach(m=>{
+    const sc=simScores[simGroup][m.id];
+    const h=parseInt(sc.h), a=parseInt(sc.a);
+    if(isNaN(h)||isNaN(a)) return;
+    teams[m.hi].p++;teams[m.ai].p++;
+    teams[m.hi].gf+=h;teams[m.hi].ga+=a;
+    teams[m.ai].gf+=a;teams[m.ai].ga+=h;
+    if(h>a){teams[m.hi].w++;teams[m.hi].pts+=3;teams[m.ai].l++;}
+    else if(h<a){teams[m.ai].w++;teams[m.ai].pts+=3;teams[m.hi].l++;}
+    else{teams[m.hi].d++;teams[m.ai].d++;teams[m.hi].pts++;teams[m.ai].pts++;}
+  });
+  teams.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+  groupStandings[simGroup]=teams;
+  document.getElementById('sim-standings').innerHTML=`
+    <table class="standing-table">
+      <thead><tr><th>#</th><th style="text-align:right">المنتخب</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>فا</th><th>نق</th></tr></thead>
+      <tbody>${teams.map((t,i)=>`
+        <tr class="${i===0?'q1':i===1?'q2':''}">
+          <td><span class="pos-badge p${i+1}">${i+1}</span></td>
+          <td style="text-align:right">${t.flag} ${t.name}</td>
+          <td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>
+          <td>${t.gf-t.ga>=0?'+':''}${t.gf-t.ga}</td>
+          <td style="color:var(--gold);font-weight:700">${t.pts}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  showToast('✅ تم حساب الترتيب');
+}
+
+function randomizeGroup(){
+  getGroupMatches(simGroup).forEach(m=>{
+    simScores[simGroup][m.id]={h:Math.floor(Math.random()*5),a:Math.floor(Math.random()*4)};
+  });
+  renderSimMatches();
+  calcStandings();
+}
+
+function clearGroup(){
+  getGroupMatches(simGroup).forEach(m=>{ simScores[simGroup][m.id]={h:'',a:''}; });
+  renderSimMatches();
+  document.getElementById('sim-standings').innerHTML=
+    `<div style="color:var(--muted);font-size:.82rem;text-align:center;padding:26px">أدخل النتائج واضغط "حساب الترتيب"</div>`;
+}
+
+/* ══════════════ KNOCKOUT ══════════════ */
+function buildInitialKO(){
+  koState.r32=R32_PAIRS.map((pair,i)=>{
+    const [g1,g2]=pair;
+    const t1=groupStandings[g1]?.[0]||{...GROUPS[g1].teams[0],name:`1${g1}: ${GROUPS[g1].teams[0].name}`};
+    const t2=groupStandings[g2]?.[1]||{...GROUPS[g2].teams[1],name:`2${g2}: ${GROUPS[g2].teams[1].name}`};
+    return {t1,t2,winner:null,id:`r32_${i}`};
+  });
+  koState.r16=[];koState.qf=[];koState.sf=[];koState.final=[];
+}
+
+const KO_CFG=[
+  {key:'r32', label:'دور الـ32',   icon:'🔵',count:16},
+  {key:'r16', label:'دور الـ16',   icon:'🟡',count:8},
+  {key:'qf',  label:'ربع النهائي', icon:'🔴',count:4},
+  {key:'sf',  label:'نصف النهائي', icon:'⚡',count:2},
+  {key:'final',label:'النهائي',    icon:'🏆',count:1},
+];
+
+function renderKnockoutUI(){
+  document.getElementById('ko-rounds-container').innerHTML=
+    KO_CFG.map(r=>`
+      <div class="ko-round-section">
+        <div class="round-title">${r.icon} ${r.label}</div>
+        <div class="ko-grid" id="ko-${r.key}"></div>
+      </div><div class="divider"></div>`).join('');
+  renderAllRounds();
+}
+
+function renderAllRounds(){
+  KO_CFG.forEach(r=>renderRound(r.key,r.label,r.count));
+  const champ=koState.final[0]?.winner;
+  const cd=document.getElementById('champion-display');
+  if(champ){
+    cd.style.display='block';
+    cd.innerHTML=`
+      <div class="champ-trophy">🏆</div>
+      <div style="color:var(--muted);font-size:.86rem;margin:6px 0">بطل العالم 2026</div>
+      <div class="champ-flag">${champ.flag}</div>
+      <div class="champ-name">${champ.name}</div>
+      <div style="color:var(--gold);font-size:.88rem;margin-top:5px">🎉 مبروك!</div>`;
+  } else { cd.style.display='none'; }
+}
+
+function renderRound(key,label,count){
+  const el=document.getElementById(`ko-${key}`);
+  if(!el) return;
+  const ms=koState[key];
+  if(!ms||ms.length===0){
+    el.innerHTML=Array(count).fill(0).map(()=>`
+      <div class="ko-card">
+        <div class="ko-round-lbl">${label}</div>
+        <div class="ko-team tbd">⏳ يحدد لاحقاً</div>
+        <div class="ko-team tbd">⏳ يحدد لاحقاً</div>
+      </div>`).join('');
+    return;
+  }
+  el.innerHTML=ms.map((m,idx)=>`
+    <div class="ko-card">
+      <div class="ko-round-lbl">${label}</div>
+      <div class="ko-team${m.winner?.name===m.t1?.name?' winner':''}" onclick="pickWinner('${key}',${idx},'t1')">
+        ${m.t1?`${m.t1.flag} ${m.t1.name}`:'⏳ يحدد'}
+      </div>
+      <div class="ko-team${m.winner?.name===m.t2?.name?' winner':''}" onclick="pickWinner('${key}',${idx},'t2')">
+        ${m.t2?`${m.t2.flag} ${m.t2.name}`:'⏳ يحدد'}
+      </div>
+    </div>`).join('');
+}
+
+function pickWinner(key,idx,side){
+  const m=koState[key][idx];
+  if(!m||!m.t1||!m.t2) return;
+  m.winner=side==='t1'?m.t1:m.t2;
+  propagate(key);
+  renderAllRounds();
+  showToast(`✅ ${m.winner.flag} ${m.winner.name} تقدمت!`);
+}
+
+function propagate(fromKey){
+  const order=['r32','r16','qf','sf','final'];
+  const idx=order.indexOf(fromKey);
+  for(let i=idx;i<order.length-1;i++){
+    const cur=order[i],nxt=order[i+1];
+    const ws=koState[cur].filter(m=>m.winner).map(m=>m.winner);
+    const newR=[];
+    for(let j=0;j<ws.length;j+=2){
+      if(!ws[j+1]) break;
+      const ex=koState[nxt]?.[j/2];
+      const sameTeams=ex&&ex.t1?.name===ws[j].name&&ex.t2?.name===ws[j+1].name;
+      newR.push({t1:ws[j],t2:ws[j+1],winner:sameTeams?ex.winner:null,id:`${nxt}_${j/2}`});
+    }
+    koState[nxt]=newR;
+    if(newR.length===0) break;
+  }
+}
+
+function simRound(ms){
+  return ms.map(m=>{
+    if(!m.t1||!m.t2) return m;
+    const s1=(m.t1.str||60)+Math.random()*34;
+    const s2=(m.t2.str||60)+Math.random()*34;
+    return {...m,winner:s1>=s2?m.t1:m.t2};
+  });
+}
+
+function buildFrom(ms){
+  const ws=ms.map(m=>m.winner).filter(Boolean);
+  const r=[];
+  for(let i=0;i<ws.length;i+=2)
+    if(ws[i+1]) r.push({t1:ws[i],t2:ws[i+1],winner:null,id:`n_${i}`});
+  return r;
+}
+
+function fullAutoSimulate(){
+  buildInitialKO();
+  koState.r32=simRound(koState.r32);
+  koState.r16=simRound(buildFrom(koState.r32));
+  koState.qf =simRound(buildFrom(koState.r16));
+  koState.sf =simRound(buildFrom(koState.qf));
+  koState.final=simRound(buildFrom(koState.sf));
+  renderAllRounds();
+  const c=koState.final[0]?.winner;
+  if(c) showToast(`🏆 ${c.flag} ${c.name} بطل العالم 2026!`);
+}
+
+function resetKnockout(){
+  buildInitialKO();
+  renderAllRounds();
+  document.getElementById('champion-display').style.display='none';
+  showToast('↺ تم إعادة التعيين');
+}
+
+/* ══════════════ PREDICTIONS (Monte Carlo) ══════════════ */
+function simOneTournament(){
+  // Group stage
+  const st={};
+  Object.entries(GROUPS).forEach(([gk,g])=>{
+    const ts=g.teams.map(t=>({...t,pts:0,gf:0,ga:0}));
+    for(let i=0;i<ts.length;i++) for(let j=i+1;j<ts.length;j++){
+      const s1=ts[i].str+Math.random()*34, s2=ts[j].str+Math.random()*34;
+      if(s1>s2){ts[i].pts+=3;ts[i].gf++;ts[j].ga++;}
+      else if(s1<s2){ts[j].pts+=3;ts[j].gf++;ts[i].ga++;}
+      else{ts[i].pts++;ts[j].pts++;}
+    }
+    ts.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+    st[gk]=ts;
+  });
+  // R32
+  let r=R32_PAIRS.map(([g1,g2])=>({t1:st[g1][0],t2:st[g2][1]}));
+  // Simulate to final
+  for(let rd=0;rd<5;rd++){
+    r=r.map(m=>{
+      const s1=m.t1.str+Math.random()*34, s2=m.t2.str+Math.random()*34;
+      return {...m,winner:s1>=s2?m.t1:m.t2};
+    });
+    if(rd<4){
+      const nxt=[]; const ws=r.map(m=>m.winner);
+      for(let i=0;i<ws.length;i+=2) if(ws[i+1]) nxt.push({t1:ws[i],t2:ws[i+1]});
+      r=nxt;
+    }
+  }
+  return r[0]?.winner?.name||null;
+}
+
+function runPredictions(n){
+  document.getElementById('pred-loading').style.display='block';
+  document.getElementById('pred-results').innerHTML='';
+  setTimeout(()=>{
+    const wins={};
+    for(let i=0;i<n;i++){
+      const w=simOneTournament();
+      if(w) wins[w]=(wins[w]||0)+1;
+    }
+    const allTeams=Object.values(GROUPS).flatMap(g=>g.teams);
+    const results=Object.entries(wins)
+      .sort((a,b)=>b[1]-a[1]).slice(0,10)
+      .map(([name,cnt])=>{
+        const t=allTeams.find(x=>x.name===name)||{flag:'🌍',name};
+        return {team:t,wins:cnt,pct:((cnt/n)*100).toFixed(1)};
+      });
+    document.getElementById('pred-loading').style.display='none';
+    const medals=['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+    document.getElementById('pred-results').innerHTML=`
+      <div style="text-align:center;font-size:.76rem;color:var(--muted);margin-bottom:13px">
+        نتائج ${n.toLocaleString()} محاكاة — النتائج تتغير في كل تشغيل!
+      </div>
+      <div class="pred-grid">
+        ${results.map((r,i)=>`
+          <div class="pred-card" style="animation-delay:${i*.05}s">
+            <div class="pred-medal">${medals[i]||''}</div>
+            <div style="font-size:1.9rem">${r.team.flag}</div>
+            <div class="pred-team-name">${r.team.name}</div>
+            <div class="pred-wins">${r.wins.toLocaleString()} فوز / ${n.toLocaleString()}</div>
+            <div class="pred-bar"><div class="pred-bar-fill" style="width:${Math.min(parseFloat(r.pct)*3,100)}%"></div></div>
+            <div class="pred-chance"><span>احتمال الفوز</span><span style="color:var(--gold);font-weight:700">${r.pct}%</span></div>
+          </div>`).join('')}
+      </div>`;
+    showToast(`✅ اكتملت ${n.toLocaleString()} محاكاة`);
+  },60);
+}
+
+/* ══════════════ STATS ══════════════ */
+function renderStats(){
+  const confs=[
+    {name:'أوروبا (UEFA)',     flag:'🇪🇺',slots:16,color:'#00e5ff'},
+    {name:'أفريقيا (CAF)',     flag:'🌍',  slots:9, color:'#FF6B35'},
+    {name:'آسيا (AFC)',        flag:'🌏',  slots:8, color:'#FFD700'},
+    {name:'أمريكا الشمالية',  flag:'🌎',  slots:6, color:'#FF4081'},
+    {name:'أمريكا الجنوبية',  flag:'🌎',  slots:6, color:'#00ff88'},
+    {name:'أوقيانوسيا+ملاحق', flag:'🌊',  slots:3, color:'#9C27B0'},
+  ];
+  document.getElementById('conf-grid').innerHTML=confs.map(c=>`
+    <div class="pred-card">
+      <div style="font-size:1.7rem">${c.flag}</div>
+      <div style="font-size:1.35rem;font-weight:900;color:${c.color};margin:5px 0">${c.slots}</div>
+      <div style="font-size:.7rem;color:var(--muted);font-weight:700">${c.name}</div>
+      <div class="pred-bar" style="margin-top:7px">
+        <div style="height:100%;width:${c.slots/48*100}%;background:${c.color};border-radius:3px"></div>
+      </div>
+    </div>`).join('');
+  document.getElementById('champs-history').innerHTML=
+    CHAMPIONS_HISTORY.sort((a,b)=>b.titles-a.titles).map(c=>`
+      <div class="champ-row">
+        <span style="font-size:1.35rem">${c.flag}</span>
+        <span style="flex:1;font-weight:700">${c.name}</span>
+        <span style="color:var(--gold)">${'🏆'.repeat(c.titles)}</span>
+        <span style="color:var(--muted);font-size:.76rem">${c.titles} ألقاب</span>
+      </div>`).join('');
+}
+
+/* ══════════════ UI ══════════════ */
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(`section-${id}`).classList.add('active');
+  btn.classList.add('active');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2700);
+}
+</script>
+</body>
+</html>
